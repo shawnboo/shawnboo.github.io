@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拣货组单工具 - 使用说明书</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @font-face {
+            font-family: "Noto IKEA";
+            src: url("https://res-qa.app.ikea.cn/ai-toolbox/fonts/noto-ikea-400.latin.woff2") format("woff2");
+            font-weight: 400;
+        }
+        @font-face {
+            font-family: "Noto IKEA";
+            src: url("https://res-qa.app.ikea.cn/ai-toolbox/fonts/noto-ikea-700.latin.woff2") format("woff2");
+            font-weight: 700;
+        }
+        @font-face {
+            font-family: "Noto IKEA Chinese";
+            src: url("https://res-qa.app.ikea.cn/ai-toolbox/fonts/NotoIKEASimplifiedChinese-Regular.woff2") format("woff2");
+            font-weight: 400;
+        }
+        @font-face {
+            font-family: "Noto IKEA Chinese";
+            src: url("https://res-qa.app.ikea.cn/ai-toolbox/fonts/NotoIKEASimplifiedChinese-Bold.woff2") format("woff2");
+            font-weight: 700;
+        }
+        body {
+            font-family: "Noto IKEA", "Noto IKEA Chinese", sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .ikea-blue { background-color: #0058a3; }
+        .ikea-yellow { background-color: #ffdb00; }
+        .sidebar { background-color: #ffffff; height: 100vh; position: sticky; top: 0; border-right: 1px solid #e5e7eb; }
+        .content-card { background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 2rem; margin-bottom: 2rem; }
+        code { background-color: #f3f4f6; padding: 0.2rem 0.4rem; border-radius: 4px; font-family: monospace; }
+        pre { background-color: #1f2937; color: white; padding: 1rem; border-radius: 8px; overflow-x: auto; margin: 1rem 0; }
+    </style>
+</head>
+<body class="flex">
+
+    <!-- Sidebar -->
+    <aside class="sidebar w-64 flex-shrink-0 p-6 hidden md:block">
+        <div class="mb-8">
+            <h1 class="text-xl font-bold text-blue-800">拣货组单工具</h1>
+            <p class="text-sm text-gray-500">用户使用说明书 v1.0</p>
+        </div>
+        <nav class="space-y-2">
+            <a href="#overview" class="block py-2 px-3 rounded hover:bg-blue-50 text-gray-700">工具概览</a>
+            <a href="#access" class="block py-2 px-3 rounded hover:bg-blue-50 text-gray-700">访问地址</a>
+            <a href="#data-source" class="block py-2 px-3 rounded hover:bg-blue-50 text-gray-700">步骤 1：获取订单</a>
+            <a href="#batch-config" class="block py-2 px-3 rounded hover:bg-blue-50 text-gray-700">步骤 2：组单配置</a>
+            <a href="#processing" class="block py-2 px-3 rounded hover:bg-blue-50 text-gray-700">步骤 3：执行组单</a>
+            <a href="#output" class="block py-2 px-3 rounded hover:bg-blue-50 text-gray-700">步骤 4：数据输出</a>
+            <a href="#technical" class="block py-2 px-3 rounded hover:bg-blue-50 text-gray-700">技术说明与 FAQ</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8 max-w-5xl">
+
+        <!-- Header Section -->
+        <header class="mb-10">
+            <div class="ikea-blue p-8 rounded-xl text-white shadow-lg">
+                <h2 class="text-3xl font-bold mb-2">拣货组单工具 (Picking Batcher)</h2>
+                <p class="text-lg opacity-90">基于空间聚类算法的自动化组单方案，助力提升拣货效率。</p>
+            </div>
+        </header>
+
+        <!-- Overview -->
+        <section id="overview" class="content-card">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2">1. 工具概览</h3>
+            <p class="mb-4">本工具专门用于解决仓库拣货过程中的组单（Batching）难题。通过分析订单中商品的货位信息，利用空间聚类算法将物理位置相近的订单合并为一个批次，从而最小化拣货员的行走距离。</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                    <h4 class="font-bold text-blue-800">核心能力</h4>
+                    <ul class="list-disc list-inside text-sm mt-2 space-y-1">
+                        <li>实时 Oracle 订单池同步</li>
+                        <li>多渠道订单聚合（DTC, Tmall, JD 等）</li>
+                        <li>单行/多行订单自动分类与差异化容量配置</li>
+                        <li>基于巷道（Aisle）和货位（Rack）的空间优化</li>
+                        <li>一键写入数据库结果表</li>
+                    </ul>
+                </div>
+                <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-500">
+                    <h4 class="font-bold text-yellow-800">应用场景</h4>
+                    <ul class="list-disc list-inside text-sm mt-2 space-y-1">
+                        <li>仓库每日波次组单</li>
+                        <li>大促期间快速处理海量订单</li>
+                        <li>针对特定拣货区域（MHA）的定制化组单</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Access -->
+        <section id="access" class="content-card">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2">2. 访问地址</h3>
+            <p class="mb-2">工具已部署在内部服务器，可通过浏览器直接访问：</p>
+            <div class="bg-gray-100 p-4 rounded font-mono text-blue-700 text-lg break-all">
+                http://0.0.0.0:00000(不展示真实 IP)
+            </div>
+            <p class="mt-4 text-sm text-gray-500 italic">* 注：请确保您的网络环境可以访问该内网 IP。</p>
+        </section>
+
+        <!-- Data Source -->
+        <section id="data-source" class="content-card">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2">3. 步骤 1：获取订单</h3>
+            <p class="mb-4">在侧边栏选择数据获取方式：</p>
+
+            <div class="space-y-6">
+                <div>
+                    <h4 class="font-bold text-lg mb-2">方式 A：Oracle 查询</h4>
+                    <p class="text-sm mb-2">通过 DSN 连接字符串直接查询生产环境订单池。首次使用需安装 <code>oracledb</code> 驱动（界面提供一键安装按钮）。</p>
+                    <ul class="list-decimal list-inside text-sm space-y-1 text-gray-700">
+                        <li>输入 <b>DSN</b>（例如：<code>dscnxxx-lxxxxx.xxxx.com:1521/acdxxxdb.xxxx.com(不展示真实服务器信息)</code>）</li>
+                        <li>输入 <b>用户名</b> 与 <b>密码</b></li>
+                        <li>设置 <b>送货日期范围</b> (Deldate Range)</li>
+                        <li>点击 <b>[执行 Oracle 查询]</b></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-lg mb-2">方式 B：上传 Excel / CSV</h4>
+                    <p class="text-sm mb-2">如果您已有导出的订单清单，可以直接上传。文件需包含关键列：订单号、货位代码等（详见下文模板说明）。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Batch Config -->
+        <section id="batch-config" class="content-card">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2">4. 步骤 2：组单配置</h3>
+            <p class="mb-4">在“组单配置”区域，您可以根据当天的人力与设备情况调整参数：</p>
+            <table class="min-w-full text-sm text-left">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="p-3 border">参数项</th>
+                        <th class="p-3 border">默认值</th>
+                        <th class="p-3 border">说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="p-3 border font-medium">多 OL 订单容量</td>
+                        <td class="p-3 border">8</td>
+                        <td class="p-3 border">多行订单批次包含的订单数</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 border font-medium">单 OL 订单容量</td>
+                        <td class="p-3 border">16</td>
+                        <td class="p-3 border">单行订单批次包含的订单数</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 border font-medium">权重 (Wx/Wy)</td>
+                        <td class="p-3 border">3.0 / 1.0</td>
+                        <td class="p-3 border">巷道切换成本与巷道内移动成本的比重</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 border font-medium">不足整批处理</td>
+                        <td class="p-3 border">暂存 (Hold)</td>
+                        <td class="p-3 border">尾数订单是立即成单还是等待下一轮</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Processing -->
+        <section id="processing" class="content-card">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2">5. 步骤 3：执行组单</h3>
+            <p class="mb-4">点击主界面顶部的 <b>[开始空间聚类组单]</b> 按钮。系统将执行以下操作：</p>
+            <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                <li><b>预处理：</b> 将订单按照单行/多行进行分池。</li>
+                <li><b>映射坐标：</b> 将货位代码转换为物理 XY 坐标。</li>
+                <li><b>迭代优化：</b> 在设定的计算时长内，寻找总路径最短的组单方案。</li>
+                <li><b>结果统计：</b> 实时显示组单进度、批次数量及路径缩短比例。</li>
+            </ol>
+        </section>
+
+        <!-- Output -->
+        <section id="output" class="content-card">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2">6. 步骤 4：数据输出</h3>
+            <p class="mb-4">组单完成后，您可以选择：</p>
+            <div class="flex gap-4">
+                <div class="flex-1 border p-4 rounded text-center">
+                    <h5 class="font-bold mb-2">本地下载</h5>
+                    <p class="text-xs text-gray-500 mb-4">保存为 Excel 文件进行备份或二次分析。</p>
+                    <span class="bg-gray-200 px-4 py-2 rounded text-sm cursor-not-allowed">下载 Excel</span>
+                </div>
+                <div class="flex-1 border p-4 rounded text-center border-blue-200 bg-blue-50">
+                    <h5 class="font-bold mb-2 text-blue-800">写入数据库</h5>
+                    <p class="text-xs text-gray-500 mb-4">直接推送至 Oracle 结果表 <code>SHABO1.ORDER_BATCH_DATA</code>。</p>
+                    <span class="bg-blue-600 text-white px-4 py-2 rounded text-sm shadow cursor-not-allowed">执行 DB 写入</span>
+                </div>
+            </div>
+            <div class="mt-6 p-4 bg-red-50 text-red-700 text-sm rounded border border-red-100">
+                <strong>注意：</strong> 执行“写入数据库”操作会 <b>清空</b> 目标表中已有的所有记录。请务必确认操作。
+            </div>
+        </section>
+
+        <!-- Technical -->
+        <section id="technical" class="content-card">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2">技术说明与 FAQ</h3>
+
+            <div class="space-y-4">
+                <details class="group">
+                    <summary class="font-bold cursor-pointer text-blue-700">组单逻辑说明</summary>
+                    <div class="mt-2 text-sm text-gray-600 pl-4 border-l-2">
+                        算法优先保证同一个批次内的订单在空间上是“紧凑”的。例如，如果订单 A 包含 601 巷道的货，订单 B 也包含 601 巷道的货，它们有极大概率被分到一组。
+                    </div>
+                </details>
+
+                <details class="group">
+                    <summary class="font-bold cursor-pointer text-blue-700">目标数据库表结构</summary>
+                    <div class="mt-2 text-sm text-gray-600">
+                        <p>数据写入表：<code>SHABO1.ORDER_BATCH_DATA</code></p>
+                        <ul class="list-disc list-inside mt-1">
+                            <li><code>BATCH_ID</code>: 批次唯一编号</li>
+                            <li><code>ORDNO</code>: 订单号</li>
+                            <li><code>EORDERID</code>: 外部单号</li>
+                            <li><code>AISLE / RACK_NO</code>: 映射后的位置信息</li>
+                            <li><code>BATCH_STATUS</code>: FULL (整批) / PARTIAL (非整批)</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="group">
+                    <summary class="font-bold cursor-pointer text-blue-700">为什么某些订单无法成组？</summary>
+                    <div class="mt-2 text-sm text-gray-600 pl-4 border-l-2">
+                        通常是因为：1. 订单量不足以填满一个批次容量；2. 货位信息在映射表（Aisle Mapping）中缺失；3. 订单状态在 WMS 中非“待处理”状态。
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <footer class="text-center text-gray-400 text-xs mt-10 pb-10">
+            &copy; 2026 IKEA Supply Chain Optimization Tool. For internal use only.
+        </footer>
+    </main>
+
+</body>
+</html>

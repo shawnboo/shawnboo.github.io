@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dispatch Orders Statistics - 用户使用说明</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://g.alicdn.com/code/lib/echarts/5.4.3/echarts.min.js"></script>
+    <style>
+        @font-face {
+            font-family: "Noto IKEA";
+            src: url("https://res-qa.app.ikea.cn/ai-toolbox/fonts/noto-ikea-400.latin.woff2") format("woff2");
+            font-weight: 400;
+        }
+        @font-face {
+            font-family: "Noto IKEA Chinese";
+            src: url("https://res-qa.app.ikea.cn/ai-toolbox/fonts/NotoIKEASimplifiedChinese-Regular.woff2") format("woff2");
+            font-weight: 400;
+        }
+        body {
+            font-family: "Noto IKEA", "Noto IKEA Chinese", sans-serif;
+            background-color: #f8fafc;
+        }
+        .prose pre {
+            background-color: #1e293b;
+            color: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+        }
+        .ikea-blue { color: #0058a3; }
+        .ikea-yellow-bg { background-color: #ffdb00; }
+        .section-card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+    <nav class="bg-[#0058a3] text-white py-6 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold">Dispatch Orders Statistics</h1>
+                <p class="text-sm opacity-80">订单执行进程监控与历史趋势分析工具</p>
+            </div>
+            <div class="bg-[#ffdb00] text-[#0058a3] px-3 py-1 rounded-full text-sm font-bold">
+                Manual v1.0
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <!-- 1. 简介 -->
+        <section class="section-card">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <span class="w-2 h-6 bg-[#0058a3] inline-block"></span> 工具概述
+            </h2>
+            <p class="text-slate-600 leading-relaxed">
+                本工具是一个基于 Python Flask 和 Pandas 开发的实时监控系统，主要用于跟踪和分析<b>应发订单（Dispatch Orders）</b>的执行状态。它通过直接对接 Oracle 数据库（ASTRO 系统），提供多维度的看板视图，帮助物流和运营团队实时掌握订单流转情况、渠道分布以及货物属性（如 FlatPack）。
+            </p>
+        </section>
+
+        <!-- 2. 快速开始 -->
+        <section class="section-card">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <span class="w-2 h-6 bg-[#0058a3] inline-block"></span> 运行环境与安装
+            </h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-semibold mb-2">1. 依赖库安装</h3>
+                    <p class="text-sm text-slate-500 mb-2">运行前请确保已安装以下 Python 库：</p>
+                    <pre class="text-xs">pip install flask pandas oracledb openpyxl</pre>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-2">2. 数据库配置</h3>
+                    <p class="text-sm text-slate-500 mb-2">在脚本头部修改 DSN 和凭据：</p>
+                    <pre class="text-xs">DB_DSN = "dscn085-lx2310.ikea.com:1521/..."
+DB_USER = "SHABO1"
+DB_PASSWORD = "..."</pre>
+                </div>
+            </div>
+            <div class="mt-6 p-4 bg-blue-50 border-l-4 border-blue-500 rounded text-sm">
+                <strong>启动说明：</strong> 运行 <code>python Dispatch_Orders_Statistics.py</code> 后，系统将自动执行首次数据刷新并打开默认浏览器访问 <code>http://127.0.0.1:8058</code>。
+            </div>
+        </section>
+
+        <!-- 3. 功能模块 -->
+        <section class="section-card">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <span class="w-2 h-6 bg-[#0058a3] inline-block"></span> 核心功能指南
+            </h2>
+
+            <!-- 看板 Tab -->
+            <div class="mb-8">
+                <h3 class="font-bold text-lg mb-3 text-slate-700">A. 指定日期看板 (Real-time Dashboard)</h3>
+                <ul class="list-disc ml-6 space-y-2 text-slate-600">
+                    <li><strong>日期切换：</strong> 支持快捷查看“今日应发”、“次日应发”以及过去13天的历史日期订单。</li>
+                    <li><strong>核心 KPI：</strong>
+                        <div class="flex gap-4 mt-2">
+                            <span class="px-2 py-1 bg-slate-100 rounded text-xs">订单总数 (Orders)</span>
+                            <span class="px-2 py-1 bg-slate-100 rounded text-xs">订单行总数 (Order Lines)</span>
+                            <span class="px-2 py-1 bg-slate-100 rounded text-xs">Order Profile (Lines/Order)</span>
+                        </div>
+                    </li>
+                    <li><strong>侧边筛选器：</strong> 可根据 <b>订单来源、状态、类型、FlatPack属性、OLS属性</b> 进行多选交叉过滤。</li>
+                </ul>
+            </div>
+
+            <!-- 趋势 Tab -->
+            <div class="mb-8">
+                <h3 class="font-bold text-lg mb-3 text-slate-700">B. 历史订单趋势 (Historical Trends)</h3>
+                <ul class="list-disc ml-6 space-y-2 text-slate-600">
+                    <li>提供连续 14 天的订单量与行量走势图。</li>
+                    <li><strong>维度下钻：</strong> 支持按 OrderSource 等不同维度拆分趋势曲线。</li>
+                    <li><strong>全量 vs 筛选：</strong> 顶部显示整体趋势，下方显示细分维度的对比趋势。</li>
+                </ul>
+            </div>
+
+            <!-- 数据明细 -->
+            <div>
+                <h3 class="font-bold text-lg mb-3 text-slate-700">C. 明细查看与导出</h3>
+                <p class="text-slate-600 mb-2">页面底部显示当前筛选条件下的前 500 条订单明细。点击 <b>[导出 Excel]</b> 按钮可下载全量过滤后的 Excel 文件，包含订单号、状态、渠道、货物描述、运单号、Trip 状态等关键字段。</p>
+            </div>
+        </section>
+
+        <!-- 4. 业务逻辑说明 -->
+        <section class="section-card">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <span class="w-2 h-6 bg-[#0058a3] inline-block"></span> 业务逻辑与口径
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead class="bg-slate-50 border-b">
+                        <tr>
+                            <th class="px-4 py-3 font-bold">维度</th>
+                            <th class="px-4 py-3 font-bold">逻辑描述</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        <tr>
+                            <td class="px-4 py-3 font-semibold">订单来源 (OrderSource)</td>
+                            <td class="px-4 py-3">根据 <code>idvalue</code> 前缀识别：549→DTC, 618→TMALL, 1228→JD, 1365→DY, 其他→STO。</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-semibold">FlatPack 属性</td>
+                            <td class="px-4 py-3">
+                                监控 MHA 编码 <code>24PF</code> 或 <code>26PF</code>。<br>
+                                - <b>纯 FP 订单：</b> 所有行均为 FP 货物。<br>
+                                - <b>混合订单：</b> 部分行为 FP，部分非 FP。<br>
+                                - <b>非 FP 订单：</b> 无任何 FP 货物。
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-semibold">OLS 属性</td>
+                            <td class="px-4 py-3">区分 <b>Single OLS (单行单)</b> 和 <b>Multi OLS (多行单)</b>，辅助波次创建参考。</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-3 font-semibold">自动刷新</td>
+                            <td class="px-4 py-3">后台每 180 秒（3 分钟）自动拉取一次数据库最新数据。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. 常见问题 -->
+        <section class="section-card bg-slate-800 text-slate-200">
+            <h2 class="text-xl font-bold mb-4 text-white">常见问题与排障</h2>
+            <div class="space-y-4 text-sm">
+                <div>
+                    <h4 class="font-bold text-yellow-400">Q: 页面显示 "starting" 或 "Error"?</h4>
+                    <p>A: 请检查 Oracle Client 是否安装，以及脚本中的数据库连接参数是否有效。在公司内网环境下运行需确保 VPN 或网络准入。</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-yellow-400">Q: 导出 Excel 报错?</h4>
+                    <p>A: 确保已安装 <code>openpyxl</code> 库。如果数据量极大，请增加筛选条件后再导出。</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-yellow-400">Q: 为什么趋势图没有数据?</h4>
+                    <p>A: 趋势图基于数据库中 <code>deldate</code> 的历史记录。如果数据库清除了历史记录，该部分将留空。</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center py-8 text-slate-400 text-xs">
+        &copy; 2026 IKEA Supply Chain Solutions - WMS Order Monitoring Tool
+    </footer>
+</body>
+</html>
